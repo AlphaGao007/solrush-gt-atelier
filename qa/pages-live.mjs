@@ -29,9 +29,17 @@ try {
   report.status = res?.status();
   assert.equal(report.status, 200, 'GitHub Pages HTTP status');
   assert.equal(new URL(res.url()).origin, target.origin);
-  const bytes = await res.body();
-  report.bytes = bytes.length;
-  report.liveSha256 = sha(bytes);
+  // Chrome can evict a large document from its DevTools network buffer.
+  // Hash the public file inside the browser, reusing the HTTP cache if available.
+  const snapshot = await page.evaluate(async () => {
+    const response = await fetch(location.href, {cache:'force-cache', credentials:'omit'});
+    if (!response.ok) throw new Error('File check HTTP ' + response.status);
+    const data = await response.arrayBuffer();
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+    return {bytes:data.byteLength, sha256:Array.from(digest, b=>b.toString(16).padStart(2,'0')).join('')};
+  });
+  report.bytes = snapshot.bytes;
+  report.liveSha256 = snapshot.sha256;
   assert.equal(report.liveSha256, report.localSha256, 'Published HTML differs from local index.html');
 
   const start = Date.now();
