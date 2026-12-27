@@ -1,0 +1,11 @@
+import {build} from 'esbuild';
+import {readFile,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+process.chdir(fileURLToPath(new URL('..',import.meta.url)));
+import {opts} from './bundle.mjs';
+const [js,css,html]=await Promise.all([build({...opts,entryPoints:['src/main.js']}),build({...opts,entryPoints:['src/style.css']}),readFile('src/shell.html','utf8')]);
+const licenses=await Promise.all(['three','@fontsource/barlow','@fontsource/barlow-condensed'].map(async n=>n+'\n'+await readFile('node_modules/'+n+'/LICENSE','utf8')));
+let output=html.replace('/* CSS */',()=>css.outputFiles[0].text).replace('/* JS */',()=>js.outputFiles[0].text.replaceAll('</script','<\\/script'));
+output=output.replace('</body>',()=>'<template id="third-party">'+licenses.join('\n\n').replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>');
+await writeFile('index.html',output);
+console.log('SOLRUSH GT ATELIER | index.html | '+(Buffer.byteLength(output)/1048576).toFixed(2)+' MiB | offline');

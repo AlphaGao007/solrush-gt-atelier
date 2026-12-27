@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b121a"><title>SOLRUSH GT ATELIER　·　金镜湖计时赛</title>
+<style>/* CSS */</style>
+</head>
+<body data-state="load">
+<canvas id="world" aria-label="金镜湖赛道"></canvas>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+ <symbol viewBox="0 0 24 24" id="wheel-icon"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2.4"/><path d="M2 10l7.7 1.5M22 10l-7.7 1.5M12 14.5V22"/></symbol>
+ <symbol viewBox="0 0 24 24" id="cam"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="expand"><path d="M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="sound"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 5q7 7 0 14"/></symbol>
+ <symbol viewBox="0 0 24 24" id="mute"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6M16 15l6-6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="config"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></symbol>
+ <symbol viewBox="0 0 24 24" id="pause"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="next"><path d="M4 5l6 7-6 7m9-14 6 7-6 7" stroke-width="3"/></symbol>
+ <symbol viewBox="0 0 24 24" id="mountain"><path d="M1 19 10 4l5 9 3-5 5 11H1ZM6.5 10l3 1.5L12 9"/></symbol>
+ <symbol viewBox="0 0 24 24" id="close"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="save"><path d="M12 2v13m-6-6 6 6 6-6M4 15v6h16v-6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="back"><path d="m11 5-7 7 7 7M5 12h16"/></symbol>
+</svg>
+<div id="veil"></div>
+<div class="brand"><svg viewBox="0 0 50 23"><path fill="currentColor" d="M1 22 14 1h6L7 22zm10 0L24 1h9L20 22zm13 0L37 1h13L37 22z"/></svg>SOLRUSH <i>GT</i><strong>ATELIER</strong></div>
+<section id="load"><strong>金镜湖</strong><small id="loading">正在准备赛道</small><div class="runner"></div></section>
+<div id="tools">
+ <button class="icon" id="volume" title="声音 M" aria-label="切换声音"><svg><use href="#sound"/></svg></button>
+ <button class="icon" data-act="settings" title="设置" aria-label="设置"><svg><use href="#config"/></svg></button>
+ <button class="icon" data-act="full" title="全屏 F" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+</div>
+<section id="home">
+ <main>
+  <div class="eyebrow"><b></b>TIME ATTACK</div>
+  <h1>LAC D’OR</h1>
+  <div class="circuit"><svg><use href="#mountain"/></svg>金镜湖高山公路<span></span>5.47 KM</div>
+  <button class="primary" data-act="start">开始计时赛<svg><use href="#next"/></svg></button>
+  <button class="secondary" data-act="tour"><svg><use href="#wheel-icon"/></svg>座舱巡游</button>
+  <button class="secondary shot" data-act="photo"><svg><use href="#cam"/></svg>自由摄影</button>
+ </main>
+ <footer>
+  <div class="manual"><span><kbd>W</kbd><kbd>S</kbd>油门 / 制动</span><span><kbd>A</kbd><kbd>D</kbd>转向</span><span><kbd>SPACE</kbd>漂移</span><span><kbd>SHIFT</kbd>增压</span><span><kbd>C</kbd>视角</span></div>
+  <div class="mobilecopy">横屏驾驶体验更佳</div>
+  <button class="atelier" data-act="inspect" title="座舱特写 I"><span class="vehicle">AURORA <b>V12</b></span><span class="feature">座舱特写</span><svg><use href="#next"/></svg></button>
+ </footer>
+</section>
+<section id="drive">
+ <div class="chrono"><small>赛段 <strong id="sector">01</strong> / 05</small><div id="time">00:00.000</div><div class="best">最佳&ensp;<span id="best"></span></div></div>
+ <div class="distance"><div class="line"><div id="roadprogress"></div></div><span id="left"></span></div>
+ <div class="actions">
+  <button class="icon" data-act="switch" title="切换视角 C" aria-label="切换视角"><svg><use href="#cam"/></svg></button>
+  <button class="icon" data-act="pause" title="暂停 Esc" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+ </div>
+ <div id="tour-tools"><button data-act="jump" title="下一路段 N">下一路段 <svg><use href="#next"/></svg></button></div>
+ <div id="mist"></div><div id="count"></div><div id="flash"></div>
+ <div class="nav"><canvas id="route" width="480" height="360"></canvas><div id="zone"></div></div>
+ <div class="tach"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="95" class="ring"/><circle cx="110" cy="110" r="95" class="ring" id="rev"/><circle cx="110" cy="110" r="84" class="ticks"/></svg><div id="gear">1</div><div id="speed">0</div><small>KM/H</small><div class="nitro"><div id="energy"></div></div><small class="boost">BOOST</small></div>
+ <div id="pad"><div><button data-key="KeyA">❮</button><button data-key="KeyD">❯</button></div><div><button data-key="Space">漂移</button><button data-key="ShiftLeft">增压</button><button data-key="KeyS">刹车</button><button data-key="KeyW">油门</button></div></div>
+</section>
+<section class="panel" id="paused">
+ <div class="eyebrow"><b></b>PAUSED</div><h2>比赛暂停</h2>
+ <button class="primary" data-act="resume">继续比赛<svg><use href="#next"/></svg></button>
+ <button data-act="photo">自由摄影 <kbd>P</kbd></button>
+ <button data-act="restart">重新发车 <kbd>R</kbd></button>
+ <button data-act="settings">驾驶设置</button><button data-act="home">返回主菜单</button>
+</section>
+<section class="panel" id="settings">
+ <div class="eyebrow"><b></b>SETTINGS</div><h2>驾驶设置</h2>
+ <label>画质<select id="quality"><option value="2">极致</option><option value="1">均衡</option><option value="0">性能</option></select></label>
+ <label>默认视角<select id="view"><option value="3">驾驶舱</option><option value="0">追车</option><option value="1">低机位</option><option value="2">车头</option></select></label>
+ <label>日照<select id="solar"><option value="0">随赛程变化</option><option value="1">金色时刻</option><option value="2">暮色</option></select></label>
+ <label>弯道投影 · V<input type="checkbox" id="projection"></label>
+ <label>雨后风挡<input type="checkbox" id="glass"></label>
+ <label>动态模糊<input type="checkbox" id="blur"></label><label>显示帧率<input type="checkbox" id="counter"></label>
+ <label>声音<input type="range" id="vol" min="0" max="100" value="55"></label>
+ <p>WASD 或方向键驾驶，空格漂移，Shift 增压。C 换视角，Q / E 转头，P 摄影，I 座舱特写，H 隐藏界面，Esc 暂停，R 重开。</p>
+ <button class="primary" data-act="back">返回<svg><use href="#back"/></svg></button>
+</section>
+<section id="photo">
+ <div class="phhead"><button data-act="leavePhoto"><svg><use href="#back"/></svg>返回</button><button id="frame" data-act="inspect" title="切换座舱特写 I">座舱特写</button><button id="photocam" data-act="toggleSeat">进入驾驶舱</button>
+ <button class="primary" data-act="save"><svg><use href="#save"/></svg>导出高清照片</button></div>
+ <div class="phfoot">
+  <div class="locations"><button data-act="prev">‹</button><div id="location"></div><button data-act="next">›</button></div>
+  <div class="sliders"><label>焦距<input id="zoom" type="range" min="16" max="63" value="36"></label><label id="depth-control">景深<input id="iris" type="range" min="0" max="100" value="40"></label><label>曝光<input id="exp" type="range" min="40" max="200" value="106"></label></div>
+  <div class="gestures">拖动环绕 · 滚轮变焦</div>
+ </div>
+</section>
+<section class="panel" id="results">
+ <div class="eyebrow"><b></b>FINISH</div><h2 id="medal">完成比赛</h2>
+ <div id="finishTime"></div><div id="record"></div><div id="splits"></div>
+ <div id="stats"></div><button class="primary" data-act="restart">再跑一次<svg><use href="#next"/></svg></button><button data-act="home">返回主菜单</button>
+</section>
+<div id="fps"></div><div id="note"></div>
+<script>/* JS */</script>
+</body></html>

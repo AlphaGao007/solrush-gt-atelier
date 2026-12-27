@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+output/
+qa/*
+!qa/wheel-bake.mjs
+!qa/pages-live.mjs
+*.log
